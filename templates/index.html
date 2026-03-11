@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroScan AI | Brain Tumor Detection</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-bg: #f8f9fa;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-bg);
+            color: #333;
+        }
+        
+        /* Hero Header */
+        .hero-section {
+            background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Card Styling */
+        .main-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        /* Drag & Drop Zone */
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #fff;
+        }
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--primary-color);
+            background-color: #f0f7ff;
+        }
+        .upload-icon {
+            font-size: 48px;
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
+        /* Image Preview */
+        .preview-container {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .preview-img {
+            max-height: 300px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #dee2e6;
+        }
+
+        /* Loading Spinner */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.8);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        /* Results Section */
+        .result-box {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 5px solid;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .status-badge {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero-section text-center">
+        <div class="container">
+            <h1 class="fw-bold"><i class="fa-solid fa-brain me-2"></i>NeuroScan AI</h1>
+            <p class="lead mb-0">Advanced MRI Brain Tumor Localization & Classification</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                
+                <div class="card main-card p-4 mb-5">
+                    
+                    <form action="/" method="post" enctype="multipart/form-data" id="uploadForm">
+                        <h4 class="mb-4 text-center text-secondary">Upload MRI Scan</h4>
+                        
+                        <label for="fileInput" class="upload-area d-block" id="dropArea">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <h5 class="fw-semibold">Drag & Drop MRI image here</h5>
+                            <p class="text-muted small mb-0">or click to browse files (JPEG, PNG)</p>
+                            <input type="file" name="file" id="fileInput" accept=".jpg,.jpeg,.png" hidden required>
+                        </label>
+
+                        <div class="preview-container" id="previewContainer">
+                            <p class="text-muted small mb-2">Selected File Preview:</p>
+                            <img src="" id="imagePreview" class="preview-img" alt="Preview">
+                            <div class="mt-2 text-primary fw-bold" id="fileName"></div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm" id="analyzeBtn">
+                                <i class="fa-solid fa-microscope me-2"></i>Analyze Scan
+                            </button>
+                        </div>
+                    </form>
+
+                    {% if uploaded_image %}
+                    <div class="result-box" style="border-color: {{ status_color }};">
+                        <div class="row align-items-center">
+                            
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <span class="badge status-badge mb-2" style="background-color: {{ status_color }}; color: white;">
+                                    Prediction Result
+                                </span>
+                                <h3 style="color: {{ status_color }};" class="fw-bold">
+                                    {{ prediction_text }}
+                                </h3>
+                                <p class="text-muted mb-0">
+                                    <i class="fa-regular fa-circle-check me-1"></i> 
+                                    Analysis completed successfully.
+                                </p>
+                            </div>
+
+                            <div class="col-md-6 text-center">
+                                <img src="{{ url_for('static', filename='uploads/' + uploaded_image) }}" class="img-fluid rounded border shadow-sm" alt="Prediction Result">
+                                <a href="{{ url_for('static', filename='uploads/' + uploaded_image) }}" download class="btn btn-outline-secondary btn-sm mt-2">
+                                    <i class="fa-solid fa-download me-1"></i> Download Result
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                </div>
+
+                <div class="text-center text-muted small mb-4">
+    <p class="mb-0">ANN project by students:</p>
+    <p class="fw-bold">
+        Zain Qamar (BSAI-213), Raheela Daud (BSAI-227), <br>
+        Subhan Ali (BSAI-231), Eshaal Hammad (BSAI-239)
+    </p>
+</div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
+        <h5 class="mt-3 text-dark">Processing MRI Scan...</h5>
+        <p class="text-muted">Running YOLOv8 Neural Network</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const fileName = document.getElementById('fileName');
+        const uploadForm = document.getElementById('uploadForm');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+
+        // 1. Drag & Drop Visual Effects
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => dropArea.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => dropArea.classList.remove('dragover'), false);
+        });
+
+        // 2. Handle File Drop
+        dropArea.addEventListener('drop', handleDrop, false);
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            fileInput.files = files; // Assign dropped files to hidden input
+            handleFiles(files);
+        }
+
+        // 3. Handle File Click/Select
+        fileInput.addEventListener('change', function() {
+            handleFiles(this.files);
+        });
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                const file = files[0];
+                fileName.textContent = file.name;
+                
+                // Show Image Preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // 4. Show Loading Spinner on Submit
+        uploadForm.addEventListener('submit', function() {
+            if (fileInput.files.length > 0) {
+                loadingOverlay.style.display = 'flex';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+
+================================================================
+           YOLOv8 MODEL TRAINING REPORT (Second Training)
+================================================================
+Model: second_training.pt
+Epochs: 50
+Image Size: 640
+
+--- OVERALL ACCURACY SCORES ---
+Precision (P):    0.9574
+Recall (R):       0.9131
+mAP @ 50%:        0.9690
+mAP @ 50-95%:     0.8108
